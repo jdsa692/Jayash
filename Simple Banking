@@ -1,0 +1,125 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_TRANSACTIONS 100
+
+struct Bank {
+    int acc_no;
+    char name[50];
+    float balance;
+} customer;
+
+struct Transaction {
+    char type[20];
+    float amount;
+    float final_balance;
+} history[MAX_TRANSACTIONS];
+
+int tcount = 0; // transaction count
+
+void recordTransaction(const char type[], float amount) {
+    if (tcount < MAX_TRANSACTIONS) {
+        strcpy(history[tcount].type, type);
+        history[tcount].amount = amount;
+        history[tcount].final_balance = customer.balance;
+        tcount++;
+    } else {
+        printf("?? Transaction history is full!\n");
+    }
+}
+
+void createAccount() {
+    printf("Enter Account Number: ");
+    scanf("%d", &customer.acc_no);
+    printf("Enter Name: ");
+    scanf("%s", customer.name);
+    printf("Enter Initial Balance: ");
+    scanf("%f", &customer.balance);
+
+    recordTransaction("Initial Balance", customer.balance);
+    printf("? Account created successfully!\n");
+}
+
+void deposit() {
+    float amount;
+    printf("Enter amount to deposit: ");
+    scanf("%f", &amount);
+
+    if (amount <= 0) {
+        printf("?? Deposit amount must be greater than zero!\n");
+        return;
+    }
+
+    customer.balance += amount;
+    recordTransaction("Deposit", amount);
+    printf("? Deposited successfully! New Balance = %.2f\n", customer.balance);
+}
+
+void withdraw() {
+    float amount;
+    printf("Enter amount to withdraw: ");
+    scanf("%f", &amount);
+
+    if (amount <= 0) {
+        printf("?? Withdrawal amount must be greater than zero!\n");
+        return;
+    }
+
+    if (amount > customer.balance) {
+        printf("? Insufficient Balance!\n");
+    } else {
+        customer.balance -= amount;
+        recordTransaction("Withdraw", amount);
+        printf("? Withdraw successful! New Balance = %.2f\n", customer.balance);
+    }
+}
+
+void checkBalance() {
+    printf("\n--- Account Details ---\n");
+    printf("Account No: %d\n", customer.acc_no);
+    printf("Name: %s\n", customer.name);
+    printf("Balance: %.2f\n", customer.balance);
+}
+
+void showHistory() {
+    if (tcount == 0) {
+        printf("\nNo transactions found!\n");
+        return;
+    }
+
+    printf("\n===== TRANSACTION HISTORY =====\n");
+    for (int i = 0; i < tcount; i++) {
+        printf("%d) %-15s | Amount: %.2f | Balance After: %.2f\n",
+               i + 1,
+               history[i].type,
+               history[i].amount,
+               history[i].final_balance);
+    }
+}
+
+int main() {
+    int choice;
+    do {
+        printf("\n====== Simple Banking System ======\n");
+        printf("1. Create Account\n");
+        printf("2. Deposit\n");
+        printf("3. Withdraw\n");
+        printf("4. Check Balance\n");
+        printf("5. Transaction History\n");
+        printf("6. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: createAccount(); break;
+            case 2: deposit(); break;
+            case 3: withdraw(); break;
+            case 4: checkBalance(); break;
+            case 5: showHistory(); break;
+            case 6: printf("?? Exiting...\n"); break;
+            default: printf("?? Invalid choice! Please try again.\n");
+        }
+    } while (choice != 6);
+
+    return 0;
+}
